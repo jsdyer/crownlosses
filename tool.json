@@ -1,7 +1,7 @@
 {
   "id": "crownlosses",
   "title": "Crown Losses",
-  "description": "Search federal losses by department or item and follow the money recovered in later years.",
+  "description": "Follow federal losses and recoveries, or compare claims paid by department in rows and dollars.",
   "category": "disclosures",
   "tags": [
     "public accounts",
@@ -11,7 +11,10 @@
     "Canada",
     "losses",
     "government",
-    "treasury"
+    "treasury",
+    "Crown Claims",
+    "settlements",
+    "claim payments"
   ],
   "icon": "landmark",
   "url": "/crownlosses/",
@@ -20,6 +23,6 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Public Accounts of Canada reports cover losses and follow-ups from 2005–06 to 2025–26."
+    "detail": "Public Accounts of Canada covers losses and recoveries from 2005–06 to 2025–26 and claims paid from 2021–22 to 2025–26."
   }
 }

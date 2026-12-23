@@ -34,6 +34,39 @@ def exercise(page):
     get('#kind').select_option('new')
     get('#year').select_option('2025')
     assert '517 report' in get('#total').inner_text()
+    get('#lossTab').press('ArrowRight')
+    get('#claimSheet').wait_for()
+    assert get('#claimTab').get_attribute('aria-selected') == 'true'
+    assert '1,144 rows' in get('#csum').inner_text()
+    assert get('#annual').get_attribute('href').endswith('2026.csv')
+    assert '417 rows' in get('#ranks summary').first.inner_text()
+    get('#moreClaims').click()
+    assert get('#ranks summary').count() == 14
+    get('#dollars').click()
+    assert '$386,112,000' in get('#ranks summary').first.inner_text()
+    get('#examples button').first.click()
+    assert '218 rows' in get('#csum').inner_text()
+    get('#ranks summary').first.click()
+    get('.evidence').first.wait_for()
+    assert 'CSV row' in get('.evidence').first.inner_text()
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    shared = page.url
+    get('#lossTab').click()
+    assert '517 report' in get('#total').inner_text()
+    page.go_back()
+    get('#claimSheet').wait_for()
+    assert page.url == shared
+    page.reload()
+    get('#claimSheet').wait_for()
+    assert get('#cq').input_value() == 'vehicle'
+    assert get('#dollars').get_attribute('aria-pressed') == 'true'
+    get('#cq').fill('noresultsatall')
+    assert 'No match' in get('#csum').inner_text()
+    get('#cclear').click()
+    get('#cy').select_option('2024')
+    get('#cd').select_option('No department listed')
+    assert '182 rows' in get('#csum').inner_text()
+    assert get('#annual').get_attribute('href').endswith('2024.csv')
     previous = page.url
     get('#how').click()
     assert get('#method').evaluate("d => d.open")

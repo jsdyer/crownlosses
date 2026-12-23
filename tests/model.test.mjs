@@ -37,3 +37,42 @@ test('extra department is searchable', () =>
     matches([...rows, { key: 'new-example' }], { q: 'NEW-EXAMPLE' }).length,
     1,
   ));
+
+import { summarize, departments, rowRanges } from '../web/claim-model.mjs';
+const reports = JSON.parse(
+  readFileSync(new URL('../web/claims.json', import.meta.url)),
+).reports;
+test('the most frequent description and the highest total differ', () => {
+  const report = reports.find((r) => r.year === 2026);
+  const all = summarize(report);
+  assert.deepEqual(
+    [all.rows, all.amount, all.ranked.length],
+    [1144, 1091533964, 57],
+  );
+  assert.deepEqual([all.ranked[0].rows, all.ranked[0].amount], [417, 1356730]);
+  const top = summarize(report, '', '', 'amount').ranked[0];
+  assert.deepEqual([top.rows, top.amount], [2, 386112000]);
+  const vehicles = summarize(report, 'VEHICLE');
+  assert.deepEqual([vehicles.rows, vehicles.amount], [218, 2509193]);
+  assert.equal(
+    summarize(
+      reports.find((r) => r.year === 2024),
+      '',
+      'No department listed',
+    ).rows,
+    182,
+  );
+});
+test('new departments, negative adjustments and discontinuous CSV rows', () => {
+  const r = {
+    data: [
+      ['Other', 'New claim', 1, 5, [3]],
+      ['Another', 'New claim', 1, -8, [2]],
+    ],
+  };
+  assert.deepEqual(departments(r), ['Another', 'Other']);
+  assert.equal(summarize(r, 'claim new').ranked[0].amount, -3);
+  assert.equal(summarize(r, '', 'Another', 'amount').scale, 8);
+  assert.equal(summarize(r, 'noise').ranked.length, 0);
+  assert.equal(rowRanges([2, 3, 4, 8, 10, 11]), '2–4, 8, 10–11');
+});

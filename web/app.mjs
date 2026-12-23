@@ -1,273 +1,96 @@
-import {
-  $,
-  el,
-  link,
-  count,
-  cash,
-  action,
-  route,
-  params,
-  share,
-  start,
-} from './ui.mjs';
-import { unpack, series, fraction, matches, fiscal } from './model.mjs';
-const presets = await fetch('./presets.json').then((r) => r.json());
-start((data) => {
-  const rows = unpack(data),
-    perPage = 6,
-    fields = ['find', 'kind', 'year', 'type'];
-  let filtered = rows,
-    page = 0,
-    current;
-  $('year').add(new Option('All years', ''));
-  for (const y of new Set(rows.map((r) => r.year)))
-    $('year').add(new Option(fiscal(y), y));
-  function reset() {
-    fields.forEach((id) => ($(id).value = ''));
-    filtered = rows;
-    page = 0;
-  }
-  function open(r, scroll = false) {
-    current = r;
-    if (!filtered.includes(r)) reset();
-    page = Math.floor(filtered.indexOf(r) / perPage);
-    route({ id: r.id, line: r.line });
-    list();
-    show(r);
-    if (scroll && window.matchMedia('(max-width:860px)').matches) {
-      $('paper').focus({ preventScroll: true });
-      $('paper').scrollIntoView();
-    }
-  }
-  function list() {
-    $('list').replaceChildren();
-    for (const r of filtered.slice(page * perPage, (page + 1) * perPage)) {
-      const b = action(r.name, () => open(r, true), 'entry');
-      b.setAttribute('aria-pressed', current === r);
-      b.append(
-        el(
-          'small',
-          '',
-          fiscal(r.year) +
-            ' · ' +
-            cash(r.total) +
-            ' · ' +
-            (r.prior ? 'Update' : 'Original'),
-        ),
-        el('small', '', r.agency),
-      );
-      $('list').append(b);
-    }
-    $('prev').disabled = page === 0;
-    $('next').disabled = (page + 1) * perPage >= filtered.length;
-    $('page').textContent = filtered.length
-      ? page + 1 + ' / ' + count(Math.ceil(filtered.length / perPage))
-      : '—';
-    $('total').textContent = count(filtered.length) + ' report rows';
-    $('list').scrollTop = 0;
-    for (const b of $('cases').children)
-      b.setAttribute('aria-pressed', current?.id === b.dataset.id);
-  }
-  function show(r) {
-    $('stamp').textContent =
-      fiscal(r.year) + (r.prior ? ' update' : ' original');
-    $('id').textContent = 'Loss ID ' + r.id;
-    $('name').textContent = r.name;
-    $('agency').textContent = r.agency;
-    $('context').textContent =
-      (r.cases == null
-        ? 'Count unavailable'
-        : count(r.cases) + ' reported ' + (r.cases === 1 ? 'loss' : 'losses')) +
-      (r.prior ? ' · Originally reported in ' + fiscal(r.prior) : '');
-    const f = $('figure'),
-      h = $('history'),
-      m = $('metadata'),
-      rate = fraction(r);
-    f.replaceChildren(
-      el('div', 'kicker', 'Reported loss · CAD'),
-      el('h3', '', cash(r.total)),
+import { $, params, showMethod } from './ui.mjs';
+import { initLosses } from './losses.mjs';
+import { initClaims } from './claims.mjs';
+import { fiscal } from './model.mjs';
+
+const tabs = [$('lossTab'), $('claimTab')];
+const views = [$('lossView'), $('claimView')];
+const descriptions = [
+  $('intro').textContent,
+  'Which claims did the federal government pay? Switch between rows and dollars to see how a large settlement changes the picture.',
+];
+const periods = [$('coverage').textContent, '2021–22 to 2025–26'];
+const files = [
+  ['records.json', 'presets.json'],
+  ['claims.json', 'claims-presets.json'],
+];
+const editions = [],
+  restore = [];
+let active = -1,
+  request = 0;
+async function load(name) {
+  const response = await fetch('./' + name, { referrerPolicy: 'no-referrer' });
+  if (!response.ok) throw new Error('Source data unavailable');
+  return response.json();
+}
+async function select(i, push = false) {
+  if (i === active && restore[i] && push) return;
+  const ticket = ++request;
+  const method = location.hash === '#method';
+  if (push)
+    history.pushState(
+      null,
+      '',
+      location.pathname + (i ? '#tab=claims' : '#tab=losses'),
     );
-    const amounts = [r.got, r.lost, r.due],
-      labels = ['Recovered', 'Recovery not expected', 'Expected later'];
-    if (rate != null) {
-      f.append(
-        el(
-          'p',
-          '',
-          (rate * 100).toFixed(1) +
-            '% recovered in the ' +
-            fiscal(r.year) +
-            ' report.',
-        ),
-      );
-      const bar = el('div', 'money');
-      bar.setAttribute('aria-hidden', 'true');
-      amounts.forEach((amount, i) => {
-        const s = el('i');
-        s.style.width = (amount * 100) / r.total + '%';
-        s.title = labels[i] + ' · ' + cash(amount);
-        bar.append(s);
-      });
-      f.append(bar);
-    } else
-      f.append(
-        el(
-          'p',
-          'note',
-          'The report does not allocate the full loss or gives no positive total. No percentage is calculated.',
-        ),
-      );
-    amounts.forEach((amount, i) => {
-      const line = el('div', 'legend');
-      line.append(
-        el('i', 'swatch ' + 'abc'[i]),
-        el('span', '', labels[i]),
-        el(
-          'b',
-          '',
-          i > 0 && /cases before the courts/i.test(r.incident) && amount === 0
-            ? 'Unavailable'
-            : cash(amount),
-        ),
-      );
-      f.append(line);
-    });
-    const { group, warning } = series(rows, r);
-    h.replaceChildren(
-      el(
-        'h3',
-        '',
-        warning
-          ? 'One row only'
-          : group.length === 1
-            ? 'One published entry'
-            : 'Recovery history',
-      ),
-    );
-    if (warning) h.append(el('p', '', warning));
-    else if (group.length === 1)
-      h.append(
-        el(
-          'p',
-          'note',
-          'No other report shares this ID in the release. Later recoveries may still occur.',
-        ),
-      );
-    else {
-      h.append(
-        el(
-          'p',
-          'note',
-          'Select a fiscal year to see its figures. Bars compare recovered dollars to the largest recovery shown.',
-        ),
-      );
-      const max = Math.max(1, ...group.map((item) => item.got));
-      for (const item of group) {
-        const b = action(
-          fiscal(item.year),
-          () => {
-            open(item);
-            $('history')
-              .querySelector('[aria-pressed=true]')
-              .focus({ preventScroll: true });
-          },
-          'snap',
-        );
-        b.setAttribute('aria-pressed', r === item);
-        const bar = el('span'),
-          fill = el('i');
-        fill.style.width = ((item.got || 0) * 100) / max + '%';
-        bar.append(fill);
-        b.append(bar, el('b', '', cash(item.got)));
-        h.append(b);
+  active = i;
+  for (const [n, tab] of tabs.entries()) {
+    tab.setAttribute('aria-selected', n === i);
+    tab.tabIndex = n === i ? 0 : -1;
+    views[n].hidden = true;
+  }
+  $('subject').textContent = tabs[i].textContent;
+  $('coverage').textContent = periods[i];
+  $('intro').textContent = descriptions[i];
+  $('method').open = false;
+  $('method').prepend(
+    $('method').querySelector('summary'),
+    $(i ? 'claimMethod' : 'lossMethod'),
+  );
+  $('app').hidden = true;
+  $('loading').hidden = false;
+  $('loading').textContent = 'Loading ' + tabs[i].textContent + '…';
+  try {
+    if (!restore[i]) {
+      const [data, presets] = await Promise.all(files[i].map(load));
+      if (ticket !== request) return;
+      editions[i] = data.edition;
+      if (i) {
+        const years = data.reports.map((r) => r.year);
+        periods[1] =
+          fiscal(Math.min(...years) - 1) +
+          ' to ' +
+          fiscal(Math.max(...years) - 1);
+        $('coverage').textContent = periods[1];
       }
-      const last = group.at(-1),
-        prev = group.at(-2);
-      if (last.got != null && prev.got != null)
-        h.append(
-          el(
-            'p',
-            'note',
-            'Change in reported recovery from ' +
-              fiscal(prev.year) +
-              ' to ' +
-              fiscal(last.year) +
-              ' · ' +
-              cash(last.got - prev.got),
-          ),
-        );
-    }
-    m.replaceChildren(
-      el('p', '', r.type),
-      el('p', '', r.incident),
-      el(
-        'p',
-        '',
-        'CSV row ' +
-          count(r.line) +
-          ' including header · ' +
-          r.id +
-          ' · ' +
-          fiscal(r.year),
-      ),
-      link(data.source, 'Download Public Accounts CSV'),
-    );
+      restore[i] = (i ? initClaims : initLosses)(data, presets);
+    } else restore[i](!push);
+    $('date').textContent = editions[i];
+    views[i].hidden = false;
+    $('app').hidden = false;
+    $('loading').hidden = true;
+    if (method) showMethod();
+  } catch (error) {
+    if (ticket !== request) return;
+    $('loading').textContent =
+      'Could not load this series. Choose the tab again to retry or open Sources & method.';
   }
-  function filter() {
-    filtered = matches(rows, {
-      q: $('find').value,
-      kind: $('kind').value,
-      year: $('year').value,
-      type: $('type').value,
-    });
-    page = 0;
-    $('paper').hidden = !filtered.length;
-    if (filtered.length) open(filtered[0]);
-    else {
-      current = null;
-      list();
-      $('list').append(
-        el('p', 'note', 'No rows match. Try one word or reset the filters.'),
-      );
-      history.replaceState(null, '', location.pathname);
-    }
-  }
-  for (const id of fields)
-    $(id).addEventListener(id === 'find' ? 'input' : 'change', filter);
-  function preset(id, scroll) {
-    reset();
-    $('paper').hidden = false;
-    const r = rows.find((r) => r.id === id) || rows[0];
-    $('find').value = r.id;
-    filtered = rows.filter((x) => x.id === r.id);
-    open(r, scroll);
-  }
-  for (const [label, id] of presets) {
-    if (!rows.some((r) => r.id === id)) continue;
-    const b = action(label, () => preset(id, true));
-    b.dataset.id = id;
-    $('cases').append(b);
-  }
-  $('find').addEventListener('focus', () => {
-    if (rows.some((r) => r.id === $('find').value)) $('find').select();
-  });
-  document.querySelector('.return').onclick = (e) => {
+}
+function readAddress() {
+  select(
+    location.hash === '#claims' || params().get('tab') === 'claims' ? 1 : 0,
+  );
+}
+for (const [i, tab] of tabs.entries()) {
+  tab.onclick = () => select(i, true);
+  tab.onkeydown = (e) => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
     e.preventDefault();
-    $('index').scrollIntoView();
-    $('find').focus({ preventScroll: true });
+    const next = e.key === 'Home' ? 0 : e.key === 'End' ? 1 : 1 - i;
+    tabs[next].focus();
+    select(next, true);
   };
-  $('reset').onclick = () => {
-    reset();
-    filter();
-  };
-  for (const [key, delta] of [
-    ['prev', -1],
-    ['next', 1],
-  ])
-    $(key).onclick = () => open(filtered[(page + delta) * perPage]);
-  share($('share'));
-  const p = params(),
-    r = rows.find((x) => x.id === p.get('id') && x.line === +p.get('line'));
-  preset(r?.id || presets[0][1], false);
-  if (r) open(r);
-});
+}
+$('tabs').hidden = false;
+window.addEventListener('hashchange', readAddress);
+readAddress();

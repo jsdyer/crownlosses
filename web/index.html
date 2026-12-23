@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="{{DESCRIPTION}}">
 <meta name="referrer" content="no-referrer">
-<title>Track federal losses and recoveries in Canada · CoolCode</title>
+<title>Track federal losses, recoveries and claims in Canada · CoolCode</title>
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./style.css">
 <link rel="preload" href="./display.woff2" as="font" type="font/woff2" crossorigin>
@@ -16,8 +16,8 @@
 <a class="skip" href="#main">Skip to tool</a>
 <header><nav class="wrap"><a href="https://coolcode.ca/"><svg xmlns="http://www.w3.org/2000/svg" class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="10" fill="#eac36b"/><path fill="#122f35" d="m7 13 10 7 7-13 7 13 10-7-4 19H11zm5 22h24v4H12z"/></svg>CoolCode.ca</a><a href="#method" id="how">Sources &amp; method ↓</a></nav>
 
-<div class="hero wrap"><div><div class="kicker">Public Accounts of Canada &nbsp; / &nbsp; 2005–06 to 2025–26</div>
-<h1>{{TITLE}}</h1><p class="intro">Where did federal money go missing? Open a report to see how much came back and what the department still expects to recover.</p>{{COMMITMENTS}}</div>
+<div class="hero wrap"><div><div class="kicker">Public Accounts of Canada &nbsp; / &nbsp; <span id="coverage">2005–06 to 2025–26</span></div>
+<h1 id="subject">{{TITLE}}</h1><p class="intro" id="intro">Where did federal money go missing? Open a report to see how much came back and what the department still expects to recover.</p>{{COMMITMENTS}}</div>
 <svg viewBox="0 0 335 192" class="art" aria-hidden="true"><defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(30)"><path stroke="#dfbf7b" d="M0 0v6"/></pattern></defs>
 <circle cx="169" cy="98" r="86" fill="url(#hatch)" opacity=".48"/>
 <path fill="none" stroke="#efc677" stroke-dasharray="4 6" stroke-width="2" d="M7 84c81-108 51 91 143 44S240-18 325 41"/>
@@ -30,7 +30,12 @@
 <path fill="#ffe2ae" d="M63 110h80v32H63z"/><path d="M73 121h56m-56 9h31" stroke="#99682c"/></g>
 <g transform="rotate(-20 244 100)" stroke="#0c3031" stroke-width="4"><path stroke-width="19" d="m257 126 18 62"/><path stroke="#93d8b9" stroke-width="10" d="m257 126 18 62"/><circle cx="243" cy="86" r="48" fill="#97dcbe"/><circle cx="243" cy="86" r="37" fill="#224b4b"/><path d="m220 71 10-9" stroke="white" stroke-linecap="round"/></g><text x="242" y="105" text-anchor="middle" fill="#fae1a8" font-size="48" font-weight="700">$</text></svg></div></header>
 <main class="wrap" id="main">
+<div role="tablist" id="tabs" aria-label="Public Accounts series" hidden>
+<button type="button" id="lossTab" role="tab" aria-selected="true" aria-controls="lossView">Crown Losses</button>
+<button type="button" id="claimTab" role="tab" aria-selected="false" aria-controls="claimView" tabindex="-1">Crown Claims</button>
+</div>
 <div id="loading" class="bad" role="status">Loading the public records…<noscript> Enable JavaScript to explore the tables. The official sources are linked below.</noscript></div><div id="app" hidden>
+<div id="lossView" role="tabpanel" aria-labelledby="lossTab" hidden>
 <div class="flow shortcuts"><span class="kicker">Open a file</span><div class="chips" id="cases"></div></div>
 <div class="desk">
 <section id="index"><h2>Find a loss</h2>
@@ -46,13 +51,46 @@
 <details id="evidence"><summary>Check this record</summary><div id="metadata"></div></details>
 <div class="row bottom"><button class="btn primary" id="share">Copy record link</button><a href="#index" class="return">Back to search ↑</a></div>
 </article><div class="tip"><strong>Read it like a snapshot.</strong> Each follow-up revisits an earlier loss. Adding the years would count the same money again.</div></div></div></div>
+<div id="claimView" role="tabpanel" aria-labelledby="claimTab" hidden>
+  <div class="claims-filters">
+    <label>Fiscal year<select id="cy"></select></label>
+    <label>Department<select id="cd"></select></label>
+    <label>Claim description<input id="cq" type="search" placeholder="Try vehicle or Phoenix" autocomplete="off"></label>
+    <div class="row claim-options">
+      <div class="chips" id="examples" aria-label="Try a claim description"></div>
+      <button class="btn" id="cclear">Clear filters</button>
+    </div>
+  </div>
+  <section class="paper" id="claimSheet" aria-labelledby="claimHeading">
+    <div class="row"><div><span class="kicker" id="claimStamp"></span>
+      <h2 id="claimHeading">What did the government pay for?</h2></div>
+      <div class="chips" id="unit" role="group" aria-label="Rank by">
+        <button id="rows" aria-pressed="true">Payment rows</button>
+        <button id="dollars" aria-pressed="false">Dollars</button>
+      </div>
+    </div>
+    <p id="csum" role="status"></p>
+    <p id="compare"></p>
+    <p id="claimHint" class="note">Open a bar for department totals and CSV row numbers. One row may cover several payments.</p>
+    <div id="ranks"></div>
+    <button class="btn" id="moreClaims">Show more</button>
+    <div class="row claim-options"><button class="btn primary" id="shareClaims">Copy comparison link</button><a id="annual" target="_blank" rel="noopener noreferrer">Open claims CSV ↗</a></div>
+  </section>
+  <div class="tip"><strong>Two different questions.</strong> Claims show payments the government made. Losses show money or property it reported losing. The files have no shared identifier to connect the two.</div>
+</div></div>
 <!-- common-use-links -->
 <details id="method"><summary>Sources &amp; method</summary>
+<section id="claimMethod">
+<h3>Crown Claims · Payments by the federal government</h3>
+<p>We use the annual <a href="https://open.canada.ca/data/en/dataset/d7ea1810-69d6-4934-a5ad-1cfdce27d45b">Public Accounts of Canada claims files</a>. The <a href="https://www.tpsgc-pwgsc.gc.ca/recgen/cpc-pac/2025/vol3/s8/prce-pcac-eng.html">reporting notes</a> explain how small payments under $1,000 can share one row. Row counts do not tell us the number of claimants or incidents. A payment alone does not establish fault.</p>
+<p>Groups use the exact English claim description. We sum signed amounts in nominal Canadian dollars, including corrections. Bar lengths show magnitude against the largest visible group in the selection. Negative totals have stripes and a minus sign. Descriptions change across years. The 182 rows without a department name in 2023–24 stay under “No department listed.”</p>
+<p>Each CSV starts with a header at row 1. We omit payee and trustee names from this view. The original files contain additional fields. Both series contain information licensed under the <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a>.</p>
+</section><section id="lossMethod"><h3>Crown Losses · Losses and recoveries</h3>
 <p><a href="https://open.canada.ca/data/en/dataset/024ec008-653b-4632-ade8-3d6c0c27729a">Public Accounts of Canada · losses of public money or property</a> · <a href="https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/perteargentbienspublic-losspublicmoneyproperty/soutien-support-eng.html">Field definitions and corrections</a>. Contains information licensed under the Open Government Licence – Canada.</p>
 <p>Each result is a report row. One row may cover many losses. The first year of a federal fiscal year starts in April. The list sorts by most recent reporting year and then loss amount. An empty original-year field means the row is an original. Updates have a year in that field. We only draw a timeline when the ID has one original, consistent year references and one row per reporting year. Years without a published entry are omitted.</p>
-<p>Amounts are nominal Canadian dollars. For a $2,850,554 misdirected payment (2011-0090), the 2025–26 recovery of $1,892,096 divided by $2,850,554 gives 66.4%. Recovery expectations can change. Court estimates may lack an allocation, and some amounts do not balance. We keep those numbers as published and omit the percentage chart where it would mislead. A reported loss does not establish wrongdoing.</p></details>
+<p>Amounts are nominal Canadian dollars. For a $2,850,554 misdirected payment (2011-0090), the 2025–26 recovery of $1,892,096 divided by $2,850,554 gives 66.4%. Recovery expectations can change. Court estimates may lack an allocation, and some amounts do not balance. We keep those numbers as published and omit the percentage chart where it would mislead. A reported loss does not establish wrongdoing.</p></section></details>
 </main>
 <footer class="wrap"><div class="row"><span>By Jeffrey Dyer · <a href="https://coolcode.ca/">CoolCode.ca</a></span><span>Data checked <time id="date">2026-12-22</time> · Canadian dollars</span></div>
-<p>Searches and comparisons stay in your browser. The site counter receives the tool ID only. Source links open the publisher’s site.</p>
+<p>Filters run in your browser. Shared links include the current selection and any claims search text. The site counter receives the tool ID only. Source links open the publisher’s site.</p>
 <nav><a href="/contractpatterns/">Explore federal contracts</a> <a href="{{SOURCE_URL}}">Source code</a> {{ISSUE_LINK}}</nav></footer>
 </body></html>

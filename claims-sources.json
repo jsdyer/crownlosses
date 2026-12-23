@@ -1,0 +1,50 @@
+{
+  "edition": "2026-12-22",
+  "sources": [
+    {
+      "file": "claims2022.csv",
+      "year": 2022,
+      "url": "https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/pocatc-pdrclsl/pocatc-pdrclsl-2022.csv",
+      "sha256": "d581fe2a0823f9e3aac5f34ff4185cb83404fc602e8dfaf90d65ab5598a2244e",
+      "count": 879,
+      "total": 1744167272,
+      "blank_department": 0
+    },
+    {
+      "file": "claims2023.csv",
+      "year": 2023,
+      "url": "https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/pocatc-pdrclsl/pocatc-pdrclsl-2023.csv",
+      "sha256": "4121650ccecb7effd3d917630eee50044314e4aee5ea477d296085c64db69180",
+      "count": 836,
+      "total": 3912190205,
+      "blank_department": 0
+    },
+    {
+      "file": "claims2024.csv",
+      "year": 2024,
+      "url": "https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/pocatc-pdrclsl/pocatc-pdrclsl-2024.csv",
+      "sha256": "a52302acdeea5fa84c4658835903b9ed4f5556435f99d87b9187c9dcc044489a",
+      "count": 1159,
+      "total": 32910237690,
+      "blank_department": 182
+    },
+    {
+      "file": "claims2025.csv",
+      "year": 2025,
+      "url": "https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/pocatc-pdrclsl/pocatc-pdrclsl-2025.csv",
+      "sha256": "40274d2918fc4544a40e6fc1c6e75b88e3d6b0e68b9595cbc763fb7e5dc6e0f1",
+      "count": 1084,
+      "total": 1908063935,
+      "blank_department": 0
+    },
+    {
+      "file": "claims2026.csv",
+      "year": 2026,
+      "url": "https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/pocatc-pdrclsl/pocatc-pdrclsl-2026.csv",
+      "sha256": "dc3f04550a5c82e2930d344b6fc9e92c2682c1352d0db7c6a5e0b1ab2043f40d",
+      "count": 1144,
+      "total": 1091533964,
+      "blank_department": 0
+    }
+  ]
+}

@@ -729,6 +729,201 @@ input {
   }
 }
 
+#tabs {
+  display: flex;
+  gap: 5px;
+  max-width: 100%;
+  width: fit-content;
+  padding: 5px;
+  background: #09282c;
+  border: 1px solid #557578;
+  border-radius: 14px;
+  margin-bottom: 18px;
+}
+#tabs button {
+  padding: 11px clamp(10px, 2.5vw, 26px);
+  text-align: center;
+  color: #d4ede4;
+  border-radius: 10px;
+  font-weight: 740;
+  font-size: 1.05rem;
+  line-height: 1.2;
+}
+#tabs [aria-selected='true'] {
+  color: var(--onact);
+  background: var(--act);
+}
+#tabs button:not([aria-selected='true']):hover {
+  background: #204e51;
+}
+.claims-filters {
+  padding: 18px;
+  background: #143d42;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: minmax(150px, 0.75fr) minmax(0, 2fr) minmax(0, 1.7fr);
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.claims-filters label {
+  min-width: 0;
+}
+.claims-filters .row {
+  grid-column: 1/-1;
+}
+.claim-options {
+  gap: 9px;
+}
+#claimSheet {
+  padding-block: 26px;
+}
+#claimHeading {
+  font-size: clamp(1.7rem, 3.4vw, 2.3rem);
+  margin: 8px 0;
+  font-weight: 580;
+}
+#claimStamp {
+  overflow-wrap: anywhere;
+}
+#csum {
+  font-weight: 760;
+  margin: 7px 0;
+  font-size: 1.06rem;
+}
+#compare {
+  margin-bottom: 4px;
+}
+#claimHint {
+  margin-bottom: 14px;
+}
+.claim {
+  border-top: 1px solid var(--line);
+}
+.claim summary {
+  padding: 17px 2px;
+  font-size: 1rem;
+  font-weight: 550;
+  list-style: none;
+  line-height: 1.36;
+}
+.claim summary::-webkit-details-marker {
+  display: none;
+}
+.claim summary:hover,
+.claim[open] summary {
+  background: #f2efdb;
+}
+.claim .row {
+  align-items: baseline;
+  gap: 5px 20px;
+}
+.claim b {
+  flex: 1 1 58%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.claim strong {
+  color: #105c4f;
+  font-size: 1.23rem;
+}
+.claim small {
+  font-size: 0.84rem;
+  display: block;
+  color: #3e5a55;
+  overflow-wrap: anywhere;
+}
+.claim summary small::after {
+  content: '  ＋';
+  font-weight: 800;
+}
+.claim[open] summary small::after {
+  content: '  −';
+}
+.claim .stripe {
+  height: 13px;
+  border-radius: 4px;
+  margin: 7px 0;
+  background: #dce5d9;
+  overflow: hidden;
+}
+.claim i {
+  display: block;
+  height: 100%;
+  background: #177563;
+}
+.claim:first-child i {
+  background: #b46728;
+}
+.claim i.negative {
+  background: repeating-linear-gradient(-45deg, #8c3428 0 5px, #ce7556 5px 9px);
+}
+.evidence {
+  padding: 11px 10px;
+  font-size: 0.93rem;
+  display: flex;
+  gap: 4px 12px;
+  flex-wrap: wrap;
+  border-top: 1px dashed #b9ccbc;
+}
+.evidence small {
+  width: 100%;
+}
+#claimSheet > .claim-options {
+  margin-top: 17px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+#annual {
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+#method section {
+  margin-top: 20px;
+}
+@media (max-width: 720px) {
+  #tabs {
+    width: 100%;
+  }
+  #tabs button {
+    flex: 1;
+    font-size: 0.91rem;
+    padding: 11px 1px;
+  }
+  .claims-filters {
+    grid-template-columns: minmax(104px, 1fr) minmax(0, 1.7fr);
+    padding: 13px;
+    gap: 10px;
+  }
+  .claims-filters label:last-of-type {
+    grid-column: 1/-1;
+  }
+  .claims-filters select {
+    padding-inline: 4px;
+  }
+  #claimSheet {
+    padding: 16px;
+  }
+  #unit button {
+    font-size: 0.84rem;
+  }
+  .claim .row {
+    display: grid;
+  }
+  #csum {
+    font-size: 0.99rem;
+    margin-top: 14px;
+  }
+  .claim summary {
+    font-size: 0.94rem;
+  }
+}
+
+@media (max-width: 370px) {
+  .claims-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 @media print {
   body,
   header,

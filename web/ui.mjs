@@ -46,26 +46,7 @@ export function share(button) {
   };
   button.dataset.text = button.textContent;
 }
-export async function start(render) {
-  try {
-    const response = await fetch('./records.json', {
-      referrerPolicy: 'no-referrer',
-    });
-    if (!response.ok) throw new Error('Source data unavailable');
-    const data = await response.json();
-    const withMethod = location.hash === '#method';
-    render(data);
-    $('date').textContent = data.edition;
-    $('loading').hidden = true;
-    $('app').hidden = false;
-    if (withMethod) showMethod();
-  } catch (error) {
-    console.error(error);
-    $('loading').textContent =
-      'The saved data could not load. Reload this page or use the source links below.';
-  }
-}
-function showMethod() {
+export function showMethod() {
   $('method').open = true;
   $('method').scrollIntoView();
   $('method').querySelector('summary').focus({ preventScroll: true });
