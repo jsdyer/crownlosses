@@ -1,0 +1,10 @@
+{
+  "edition": "2026-12-22",
+  "sources": [
+    {
+      "file": "loss.raw",
+      "url": "https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/perteargentbienspublic-losspublicmoneyproperty/perteargentbienspublic-losspublicmoneyproperty.csv",
+      "sha256": "08c66aaedbedb1a55dbffe0fb13bf0b80ed0997a9bb5809a93c3a62ca9e4376b"
+    }
+  ]
+}

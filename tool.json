@@ -1,16 +1,25 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "crownlosses",
+  "title": "Crown Losses",
+  "description": "Search federal losses by department or item and follow the money recovered in later years.",
+  "category": "disclosures",
+  "tags": [
+    "public accounts",
+    "federal",
+    "missing property",
+    "recovery",
+    "Canada",
+    "losses",
+    "government",
+    "treasury"
+  ],
+  "icon": "landmark",
+  "url": "/crownlosses/",
+  "source": "https://github.com/jsdyer/crownlosses",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "mode": "snapshot",
+    "detail": "Public Accounts of Canada reports cover losses and follow-ups from 2005–06 to 2025–26."
   }
 }
