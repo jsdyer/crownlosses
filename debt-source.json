@@ -1,0 +1,13 @@
+{
+  "edition": "2026-12-24",
+  "source": "https://open.canada.ca/data/en/dataset/257d9576-1d54-43bd-aee8-294c955c956d",
+  "file": "https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/creancerenon-debtforgive/creancerenon-debtforgive.csv",
+  "sha256": "482c1ea21ef55a37c1af9400b49db13db351532b984b4fda9d5105845dc95823",
+  "records": 1560,
+  "categories": [
+    "A - Write-off",
+    "B - Forgiveness",
+    "C - Remission",
+    "D - Waiver"
+  ]
+}

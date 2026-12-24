@@ -1,18 +1,21 @@
+import { initDebts } from './debts.mjs';
 import { $, params, showMethod } from './ui.mjs';
 import { initLosses } from './losses.mjs';
 import { initClaims } from './claims.mjs';
 import { fiscal } from './model.mjs';
 
-const tabs = [$('lossTab'), $('claimTab')];
-const views = [$('lossView'), $('claimView')];
+const tabs = [$('lossTab'), $('claimTab'), $('debtTab')];
+const views = [$('lossView'), $('claimView'), $('debtView')];
 const descriptions = [
   $('intro').textContent,
   'Which claims did the federal government pay? Switch between rows and dollars to see how a large settlement changes the picture.',
+  'Which debt decisions lead by number of cases? Flip to dollars to see the ranking change and open a category for its approvals.',
 ];
-const periods = [$('coverage').textContent, '2021–22 to 2025–26'];
+const periods = [$('coverage').textContent, '2021–22 to 2025–26', '2008–09 to 2025–26'];
 const files = [
   ['records.json', 'presets.json'],
   ['claims.json', 'claims-presets.json'],
+  ['debts.json'],
 ];
 const editions = [],
   restore = [];
@@ -31,7 +34,7 @@ async function select(i, push = false) {
     history.pushState(
       null,
       '',
-      location.pathname + (i ? '#tab=claims' : '#tab=losses'),
+      location.pathname + ['#tab=losses','#tab=claims','#tab=debt'][i],
     );
   active = i;
   for (const [n, tab] of tabs.entries()) {
@@ -45,7 +48,7 @@ async function select(i, push = false) {
   $('method').open = false;
   $('method').prepend(
     $('method').querySelector('summary'),
-    $(i ? 'claimMethod' : 'lossMethod'),
+    $(['lossMethod','claimMethod','debtMethod'][i]),
   );
   $('app').hidden = true;
   $('loading').hidden = false;
@@ -55,7 +58,11 @@ async function select(i, push = false) {
       const [data, presets] = await Promise.all(files[i].map(load));
       if (ticket !== request) return;
       editions[i] = data.edition;
-      if (i) {
+      if (i===2) {
+        const years=data.rows.map(r=>r[0]);
+        periods[2]=fiscal(Math.min(...years))+' to '+fiscal(Math.max(...years));
+        $('coverage').textContent=periods[2];
+      } else if (i===1) {
         const years = data.reports.map((r) => r.year);
         periods[1] =
           fiscal(Math.min(...years) - 1) +
@@ -63,7 +70,7 @@ async function select(i, push = false) {
           fiscal(Math.max(...years) - 1);
         $('coverage').textContent = periods[1];
       }
-      restore[i] = (i ? initClaims : initLosses)(data, presets);
+      restore[i] = [initLosses, initClaims, initDebts][i](data, presets);
     } else restore[i](!push);
     $('date').textContent = editions[i];
     views[i].hidden = false;
@@ -78,7 +85,7 @@ async function select(i, push = false) {
 }
 function readAddress() {
   select(
-    location.hash === '#claims' || params().get('tab') === 'claims' ? 1 : 0,
+    params().get('tab') === 'debt' ? 2 : location.hash === '#claims' || params().get('tab') === 'claims' ? 1 : 0,
   );
 }
 for (const [i, tab] of tabs.entries()) {
@@ -86,7 +93,7 @@ for (const [i, tab] of tabs.entries()) {
   tab.onkeydown = (e) => {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
     e.preventDefault();
-    const next = e.key === 'Home' ? 0 : e.key === 'End' ? 1 : 1 - i;
+    const next = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length-1 : (i+tabs.length+(e.key==='ArrowRight'?1:-1))%tabs.length;
     tabs[next].focus();
     select(next, true);
   };

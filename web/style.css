@@ -974,3 +974,26 @@ input {
     break-inside: avoid;
   }
 }
+
+#debtRank {display:grid; gap:6px; margin:12px 0}
+.decision {display:grid; grid-template-columns:auto 1fr auto; align-items:center; text-align:left; gap:6px 12px; padding:10px 14px; border:2px solid transparent; border-radius:8px; font-variant-numeric:tabular-nums}
+.decision:hover,.decision[aria-pressed=true] {background:#eee5cb; border-color:#87632e}
+.debtBar {grid-column:2/-1; height:11px; background:#ded7c7; border-radius:5px; overflow:hidden}
+.debtBar::after {content:''; display:block; height:100%; background:#176357; transform-origin:left; transform:scaleX(var(--amount))}
+@media(prefers-reduced-motion:no-preference){.debtBar::after{animation:stampIn .32s ease-out}}
+@keyframes stampIn {from{transform:scaleX(0)}}
+.seal {grid-row:span 2; display:grid; place-items:center; border:3px double currentColor; width:2em; height:2em; border-radius:50%; color:#8a472b; transform:rotate(-8deg); font:bold 1.2rem Georgia,serif}
+#debtExplain {border-left:4px solid #b3792c; padding:10px; margin-block:18px}
+#debtDetail {max-height:30rem; overflow:auto; margin-bottom:14px}
+.debtRow {border-top:1px dashed #8a8270; padding-block:14px; display:grid; grid-template-columns:repeat(3,1fr); gap:4px; overflow-wrap:anywhere}
+.debtRow>strong,.debtRow>span {grid-column:1/-1}
+.debtRow div {display:grid; margin-top:10px; font-size:.94rem}
+@media(max-width:590px){
+.decision{padding:7px; gap:5px; font-size:.9rem}
+.decision span:nth-child(3){grid-column:2/-1}
+.seal{grid-row:span 3}
+.debtRow{grid-template-columns:1fr}
+.debtRow div{display:flex; flex-wrap:wrap; gap:0 .6rem; justify-content:space-between}
+.debtRow div strong{width:100%}
+}
+@media print{#debtDetail{max-height:none}}

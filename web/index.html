@@ -33,6 +33,7 @@
 <div role="tablist" id="tabs" aria-label="Public Accounts series" hidden>
 <button type="button" id="lossTab" role="tab" aria-selected="true" aria-controls="lossView">Crown Losses</button>
 <button type="button" id="claimTab" role="tab" aria-selected="false" aria-controls="claimView" tabindex="-1">Crown Claims</button>
+<button type="button" id="debtTab" role="tab" aria-selected="false" aria-controls="debtView" tabindex="-1">Debt decisions</button>
 </div>
 <div id="loading" class="bad" role="status">Loading the public records…<noscript> Enable JavaScript to explore the tables. The official sources are linked below.</noscript></div><div id="app" hidden>
 <div id="lossView" role="tabpanel" aria-labelledby="lossTab" hidden>
@@ -77,9 +78,28 @@
     <div class="row claim-options"><button class="btn primary" id="shareClaims">Copy comparison link</button><a id="annual" target="_blank" rel="noopener noreferrer">Open claims CSV ↗</a></div>
   </section>
   <div class="tip"><strong>Two different questions.</strong> Claims show payments the government made. Losses show money or property it reported losing. The files have no shared identifier to connect the two.</div>
+</div>
+<div id="debtView" role="tabpanel" aria-labelledby="debtTab" hidden>
+<section class="paper">
+<div class="row">
+  <label>Fiscal year<select id="debtYear"></select></label>
+  <div class="chips" role="group" aria-label="Rank categories by">
+    <button id="debtCases">Cases</button><button id="debtCash">Dollars</button>
+  </div>
+</div>
+<p class="note">Choose a bar to see the departments, laws and approval columns. Each bar shows the category total relative to the largest in this view.</p>
+<div id="debtRank"></div><p id="debtExplain" role="status"></p>
+<div id="debtDetail" tabindex="0" role="region" aria-label="Approval columns by department"></div>
+<div class="row"><button class="btn primary" id="shareDebt">Copy comparison link</button><span id="debtSource"></span></div>
+</section>
+<div class="tip">These are accounting and legal actions. One person can have multiple cases. Keep the amounts separate from cash payouts and reported losses.</div>
 </div></div>
 <!-- common-use-links -->
 <details id="method"><summary>Sources &amp; method</summary>
+<section id="debtMethod">
+<h3>Debt decisions · Public Accounts Volume III</h3>
+<p>For each year and category in the <a href="https://open.canada.ca/data/en/dataset/257d9576-1d54-43bd-aee8-294c955c956d">federal debt file</a>, add the ministerial, parliamentary and Governor in Council columns for cases or signed Canadian dollars. The header counts as CSV row 1. The <a href="https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/creancerenon-debtforgive/soutien-support-eng.html">approval definitions</a> explain negative write-offs and the asterisk beside some orders. Contains information licensed under the Open Government Licence – Canada.</p>
+</section>
 <section id="claimMethod">
 <h3>Crown Claims · Payments by the federal government</h3>
 <p>We use the annual <a href="https://open.canada.ca/data/en/dataset/d7ea1810-69d6-4934-a5ad-1cfdce27d45b">Public Accounts of Canada claims files</a>. The <a href="https://www.tpsgc-pwgsc.gc.ca/recgen/cpc-pac/2025/vol3/s8/prce-pcac-eng.html">reporting notes</a> explain how small payments under $1,000 can share one row. Row counts do not tell us the number of claimants or incidents. A payment alone does not establish fault.</p>

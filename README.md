@@ -6,6 +6,7 @@ Follow federal losses and recoveries, or compare claims paid by department in ro
 
 <!-- coolcode:guide -->
 Open Misdirected payment and switch between the last two reports. Recovery to date rose by six dollars. In Crown Claims, switch 2025–26 from Payment rows to Dollars. Two rows together account for $386,112,000. Open the bar to find both CSV rows.
+In Debt decisions, switch 2025–26 from cases to dollars. Remissions lead with 7,830,198 cases. Write-offs lead at $10,857,812,010. Open a bar to check each department, law and approval column.
 <!-- /coolcode:guide -->
 
 ## What the records mean
@@ -42,3 +43,9 @@ python3 -m pip install -r tests/browser-requirements.txt
 python3 -m playwright install chromium
 python3 tests/browser_smoke.py
 ```
+
+## Federal debt decisions
+
+[Explore debt decisions](https://coolcode.ca/crownlosses/#tab=debt). This independent annual series adds the three approval columns within each fiscal year and type. Keep signed Canadian dollars and never combine debt decisions with either of the other tabs. The CSV header counts as row 1.
+
+Review the annual Public Accounts [CSV and notes](https://open.canada.ca/data/en/dataset/257d9576-1d54-43bd-aee8-294c955c956d). Set the SHA-256, checked date and row count in `debt-source.json` after checking the changed records. Run `python3 scripts/debts.py /path/to/download.csv > /tmp/debts.json` or omit the filename to download. The parser accepts both documented sets of column names. Compare annual totals, then copy the result to `web/debts.json`, retain previous editions in Git and run the regular checks and publication steps. The year selector follows available records.
