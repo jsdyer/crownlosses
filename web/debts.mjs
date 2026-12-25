@@ -30,6 +30,7 @@ export function initDebts(data) {
     const {records} = groups.find(g => g.code===code);
     $('debtExplain').textContent = kinds[code][0]+' · '+fiscal(+pick.value)+' · '+records.length+' source rows. '+kinds[code][1];
     detail.replaceChildren();
+    detail.scrollTop=0;
     for (const [, ,dept,law,vote,row,...numbers] of records) {
       const card=el('article','debtRow');
       card.append(el('strong','',dept),el('span','note',law+' · CSV row '+row+(vote ? ' · Vote or Act '+vote : '')));
@@ -40,6 +41,7 @@ export function initDebts(data) {
       });
       detail.append(card);
     }
+    $('playDecision').href='#tab=game&year='+pick.value+'&kind='+code+'&view=play';
     route({tab:'debt',year:pick.value,by:unit?'dollars':'cases',kind:code});
   }
   function restore(read=true) {

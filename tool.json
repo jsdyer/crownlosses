@@ -1,7 +1,7 @@
 {
   "id": "crownlosses",
   "title": "Crown Losses",
-  "description": "Follow federal losses and recoveries, compare claims paid and rank federal debt decisions by cases or dollars.",
+  "description": "Play the $100 game with federal debt decisions. Follow missing money, check recoveries and compare payments for claims.",
   "category": "disclosures",
   "tags": [
     "public accounts",
@@ -18,7 +18,10 @@
     "debt forgiveness",
     "remissions",
     "waivers",
-    "write-offs"
+    "write-offs",
+    "debt game",
+    "federal debt decisions",
+    "Public Accounts of Canada"
   ],
   "icon": "landmark",
   "url": "/crownlosses/",

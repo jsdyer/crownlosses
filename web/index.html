@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="{{DESCRIPTION}}">
 <meta name="referrer" content="no-referrer">
-<title>Track federal losses, recoveries and claims in Canada · CoolCode</title>
+<title>Compare federal debt decisions, losses and claims in Canada · CoolCode</title>
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./game.css">
 <link rel="preload" href="./display.woff2" as="font" type="font/woff2" crossorigin>
 <script type="module" src="./app.mjs"></script>
 {{VISIT_COUNTER}}
@@ -31,11 +32,87 @@
 <g transform="rotate(-20 244 100)" stroke="#0c3031" stroke-width="4"><path stroke-width="19" d="m257 126 18 62"/><path stroke="#93d8b9" stroke-width="10" d="m257 126 18 62"/><circle cx="243" cy="86" r="48" fill="#97dcbe"/><circle cx="243" cy="86" r="37" fill="#224b4b"/><path d="m220 71 10-9" stroke="white" stroke-linecap="round"/></g><text x="242" y="105" text-anchor="middle" fill="#fae1a8" font-size="48" font-weight="700">$</text></svg></div></header>
 <main class="wrap" id="main">
 <div role="tablist" id="tabs" aria-label="Public Accounts series" hidden>
-<button type="button" id="lossTab" role="tab" aria-selected="true" aria-controls="lossView">Crown Losses</button>
+<button type="button" id="gameTab" role="tab" aria-selected="true" aria-controls="gameView">$100 game</button>
+<button type="button" id="lossTab" role="tab" aria-selected="false" aria-controls="lossView" tabindex="-1">Crown Losses</button>
 <button type="button" id="claimTab" role="tab" aria-selected="false" aria-controls="claimView" tabindex="-1">Crown Claims</button>
 <button type="button" id="debtTab" role="tab" aria-selected="false" aria-controls="debtView" tabindex="-1">Debt decisions</button>
 </div>
 <div id="loading" class="bad" role="status">Loading the public records…<noscript> Enable JavaScript to explore the tables. The official sources are linked below.</noscript></div><div id="app" hidden>
+<div id="gameView" role="tabpanel" aria-labelledby="gameTab" hidden>
+  <section id="gameBoard" aria-label="100 cases and $100 in federal debt decisions">
+    <div class="gameHead">
+      <h2>The $100 game</h2>
+      <div class="gameSelectors">
+        <label><span>Fiscal year</span><select id="gameYear"></select></label>
+        <label><span>Debt decision</span><select id="gameKind"></select></label>
+      </div>
+    </div>
+    <div class="challenge">
+      <div class="gameGraphs" id="gameCharts" role="group" aria-label="Share of federal debt cases and amount per $100">
+        <figure>
+          <figcaption><b>Share of cases</b><strong id="caseShare"></strong></figcaption>
+          <svg id="caseGrid" viewBox="0 0 240 240" aria-hidden="true">
+            <defs>
+              <g id="folder">
+                <path d="M2 4h8l2 3h10v13H2Z" fill="currentColor"/>
+                <path d="M3 7.8h18V18H3z" fill="#fffbe0"/>
+                <path d="M1 10h22l-2 11H3z" fill="currentColor"/>
+                <path d="M5 14h7" stroke="#6d3304" stroke-width="2"/>
+              </g>
+            </defs>
+          </svg>
+          <p id="caseCount"></p>
+        </figure>
+        <figure>
+          <figcaption><b id="moneyLabel">Your guess</b><strong id="moneyShare"></strong></figcaption>
+          <svg id="moneyGrid" viewBox="0 0 240 240" aria-hidden="true">
+            <defs>
+              <g id="loonie">
+                <circle cx="12" cy="12" r="10.5" fill="currentColor"/>
+                <circle cx="12" cy="12" r="8.5" stroke="#154646" fill="none"/>
+                <path d="M6 9l3 2 3-4 3 4 3-2-2 6H8zM8 16h8" stroke="#154646" fill="#154646" stroke-linejoin="round"/>
+              </g>
+            </defs>
+          </svg>
+          <p id="moneyCount"></p>
+        </figure>
+      </div>
+      <div class="gameTicket">
+        <div class="gameLabel" id="gameLabel"></div>
+        <p id="definition"></p>
+        <div id="prediction">
+          <h3 id="ask"></h3>
+          <div class="estimate">
+            <button id="less" aria-label="Guess a dollar less">−</button>
+            <label><span class="sr">Guess from 0 to 100 dollars</span><span aria-hidden="true">$</span><input type="number" inputmode="numeric" min="0" max="100" step="1" value="50" id="guess" aria-describedby="moneyCount"></label>
+            <button id="more" aria-label="Guess a dollar more">+</button>
+          </div>
+          <input type="range" id="guessRange" aria-label="Your guess in whole dollars out of 100" min="0" max="100" value="50" step="1">
+          <div class="guessScale" aria-hidden="true"><span>$0</span><span>$50</span><span>$100</span></div>
+          <div class="actions">
+            <button class="btn primary" id="checkGuess">Check my guess</button>
+            <button class="btn" id="showAnswer">Just show me</button>
+          </div>
+        </div>
+        <div id="gameResult" hidden>
+          <h3 tabindex="-1" id="outcome" aria-describedby="grade"></h3>
+          <p id="grade"></p>
+          <p id="why"></p>
+          <div class="actions">
+            <button class="btn primary" id="nextGame">Next round →</button>
+            <button class="btn" id="playAgain">Try again</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="gameFoot">
+      <span>Each tray has 100 symbols. We round to whole folders and coins.</span>
+      <button id="shareGame">Copy link</button>
+      <a id="seeApprovals">Inspect approvals →</a>
+    </div>
+  </section>
+  <p class="tip">The federal ledger groups write-offs, forgiveness, remissions and waivers. Each share uses all four groups in one fiscal year. Cases can repeat for one person. Amounts are accounting decisions and may include corrections. Keep them separate from claim payments and losses. <span id="gameSource"></span></p>
+</div>
 <div id="lossView" role="tabpanel" aria-labelledby="lossTab" hidden>
 <div class="flow shortcuts"><span class="kicker">Open a file</span><div class="chips" id="cases"></div></div>
 <div class="desk">
@@ -88,15 +165,18 @@
   </div>
 </div>
 <p class="note">Choose a bar to see the departments, laws and approval columns. Each bar shows the category total relative to the largest in this view.</p>
-<div id="debtRank"></div><p id="debtExplain" role="status"></p>
+<div id="debtRank" tabindex="-1"></div><p id="debtExplain" role="status"></p>
 <div id="debtDetail" tabindex="0" role="region" aria-label="Approval columns by department"></div>
-<div class="row"><button class="btn primary" id="shareDebt">Copy comparison link</button><span id="debtSource"></span></div>
+<div class="row"><button class="btn primary" id="shareDebt">Copy comparison link</button><a id="playDecision">Play this category</a><span id="debtSource"></span></div>
 </section>
 <div class="tip">These are accounting and legal actions. One person can have multiple cases. Keep the amounts separate from cash payouts and reported losses.</div>
 </div></div>
 <!-- common-use-links -->
 <details id="method"><summary>Sources &amp; method</summary>
 <section id="debtMethod">
+<h3>How to play the $100 game</h3>
+<p>Pick a year and category. The folders show the category’s percentage of all cases that year. Guess its share of the dollars using a whole number from $0 to $100. The coins show your guess until you reveal the answer. For each share, divide the category total by that year’s total for all four types and multiply by 100. We round only for display. One icon stands for one percentage point. A very small share can round to zero icons. Shared links include the year, category and whether to show the answer. Your guess stays in this tab.</p>
+<p>For example, in 2025–26 remissions covered 7,830,198 of 10,647,740 cases but $110,989,528 of $12,694,094,980. That works out to $0.87 per $100. The table counts cases and amounts, without identifying individual people.</p>
 <h3>Debt decisions · Public Accounts Volume III</h3>
 <p>For each year and category in the <a href="https://open.canada.ca/data/en/dataset/257d9576-1d54-43bd-aee8-294c955c956d">federal debt file</a>, add the ministerial, parliamentary and Governor in Council columns for cases or signed Canadian dollars. The header counts as CSV row 1. The <a href="https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/creancerenon-debtforgive/soutien-support-eng.html">approval definitions</a> explain negative write-offs and the asterisk beside some orders. Contains information licensed under the Open Government Licence – Canada.</p>
 </section>
